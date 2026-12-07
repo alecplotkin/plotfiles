@@ -46,4 +46,69 @@ return {
         })
 
     ),
+
+    -- Skeleton for a new marimo notebook file.
+    s("mskel", fmt([[
+        import marimo
+
+        app = marimo.App()
+
+
+        @app.cell
+        def _():
+            {}
+            return
+
+
+        if __name__ == "__main__":
+            app.run()
+        ]], { i(1, "pass") })),
+
+    -- New cell in a marimo notebook. Press <c-l> to cycle the cell type.
+    s("mcell",
+        c(1, {
+            -- Code cell
+            fmt([[
+                @app.cell
+                def _():
+                    {}
+                    return
+
+
+                ]], { i(1, "pass") }),
+            -- Code cell with the source hidden in the UI
+            fmt([[
+                @app.cell(hide_code=True)
+                def _():
+                    {}
+                    return
+
+
+                ]], { i(1, "pass") }),
+            -- Markdown cell
+            fmt([[
+                @app.cell(hide_code=True)
+                def _(mo):
+                    mo.md(r"""
+                    {}
+                    """)
+                    return
+
+
+                ]], { i(1) }),
+            -- SQL cell (DuckDB via mo.sql)
+            fmt([[
+                @app.cell
+                def _(mo):
+                    {} = mo.sql(
+                        f"""
+                        {}
+                        """
+                    )
+                    return ({},)
+
+
+                ]], { i(1, "df"), i(2, "SELECT * FROM"), rep(1) }),
+        })
+    ),
 }

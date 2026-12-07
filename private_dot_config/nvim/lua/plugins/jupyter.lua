@@ -1,7 +1,7 @@
 return {
     {
         'kiyoon/jupynium.nvim',
-        build = 'conda run --no-capture-output -n jupynium pip install .',
+        build = 'uv pip install . --python=$HOME/.virtualenvs/jupynium/bin/python',
         event = { 'BufReadPre *.ju.*', 'BufNewFile *.ju.*' },
         dependencies = {
             'rcarriga/nvim-notify',
@@ -9,11 +9,11 @@ return {
         },
         config = function()
             require("jupynium").setup({
-                python_host = { "conda", "run", "--no-capture-output", "-n", "jupynium", "python" },
+                python_host = vim.fn.expand("~/.virtualenvs/jupynium/bin/python"),
 
-                default_notebook_URL = "localhost:8888/nbclassic",
+                default_notebook_URL = "http://localhost:8888/nbclassic",
 
-                jupyter_command = "jupyter",
+                jupyter_command = vim.fn.expand("~/.virtualenvs/jupynium/bin/jupyter"),
 
                 notebook_dir = nil,
 

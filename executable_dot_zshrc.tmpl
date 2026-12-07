@@ -8,6 +8,9 @@ export ZSH="$HOME/.oh-my-zsh"
 export BROWSER="/usr/bin/firefox"
 {{- end }}
 
+# Check for API keys and set globally if present:
+[ -f $HOME/.config/api-keys/env ] && source $HOME/.config/api-keys/env
+
 # Update PYTHONPATH to include downloaded tools
 # export PYTHONPATH="${PYTHONPATH}:~/tools"
 # Add anaconda3 to PATH

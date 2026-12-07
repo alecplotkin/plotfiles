@@ -25,7 +25,7 @@ Plugin-specific configuration lives alongside each plugin's spec in `lua/plugins
 - `lua/plugins/` — plugin specs and their setup, grouped by topic (`lsp.lua`, `treesitter.lua`, `telescope.lua`, `navigation.lua`, `git.lua`, `explorer.lua`, `snippets.lua`, `latex.lua`, `jupyter.lua`, `markdown.lua`, `ui.lua`, `colorscheme.lua`, `dap.lua`, `snakemake.lua`)
 - `after/ftplugin/` — filetype overrides (`tex.lua`, `markdown.lua`, `text.lua`)
 - `snippets/` — LuaSnip snippet files in Lua format, loaded via `require("luasnip.loaders.from_lua")`
-- `lua/utils/` — utility modules (currently `tex_fold.lua` for dynamically updating VimTeX fold types)
+- `lua/utils/` — utility modules (`tex_fold.lua` for dynamically updating VimTeX fold types; `marimo.lua` for `:MarimoStart` / `:MarimoStop` / `:MarimoToggleFollow` / `:MarimoRunCell` / `:MarimoRunAll`, which run `marimo edit --watch` via `uv run`, scroll the browser to the cell under the cursor, and run cells from nvim; needs `websocat` and `curl`)
 
 ## Key Bindings
 
@@ -80,7 +80,7 @@ Snippet files in `snippets/` use LuaSnip's Lua loader format. The `snip_env` in 
 
 ## Jupyter Notebooks
 
-Jupynium (`lua/plugins/jupyter.lua`) syncs `.ju.py` files (Jupytext format) with a running Jupyter Notebook server via Selenium. The conda environment named `jupynium` provides the Python host. Auto-attach is enabled for `*.ju.*` and `*.md` files; auto-start is disabled. Commands are mapped under the local leader (`,s` start server, `,a` start sync, `,q` stop sync, `,x` execute selected cells, `,c`/`,r` interrupt/restart kernel).
+Jupynium (`lua/plugins/jupyter.lua`) syncs `.ju.py` files (Jupytext format) with a running Jupyter Notebook server via Selenium. A uv venv at `~/.virtualenvs/jupynium` (jupynium, notebook/nbclassic, jupytext, ipykernel) provides the Python host and the `jupyter` command; Firefox + geckodriver (brew) are required for Selenium. Auto-attach is enabled for `*.ju.*` and `*.md` files; auto-start is disabled. Commands are mapped under the local leader (`,s` start server, `,a` start sync, `,q` stop sync, `,x` execute selected cells, `,c`/`,r` interrupt/restart kernel).
 
 ## Colorscheme
 

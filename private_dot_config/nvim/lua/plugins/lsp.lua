@@ -5,10 +5,11 @@ return {
             'williamboman/mason-lspconfig.nvim',
             'hrsh7th/nvim-cmp',
             'hrsh7th/cmp-nvim-lsp',
+            'hrsh7th/cmp-path',
         },
         config = function()
             -- Servers to install and enable; R only on machines that have R
-            local servers = { 'pylsp', 'jedi_language_server', 'lua_ls' }
+            local servers = { 'basedpyright', 'ruff', 'lua_ls' }
             if vim.fn.executable('Rscript') == 1 then
                 table.insert(servers, 'r_language_server')
             end
@@ -16,7 +17,10 @@ return {
             -- Mason: manages server binary installation
             require('mason').setup()
             require('mason-lspconfig').setup({
-                ensure_installed = servers
+                ensure_installed = servers,
+                -- We enable servers explicitly below; otherwise every installed
+                -- server (e.g. leftover pylsp/jedi) is auto-enabled too.
+                automatic_enable = false,
             })
 
             -- Capabilities: advertise nvim-cmp completion to all servers
@@ -43,25 +47,45 @@ return {
                 }
             })
 
-            vim.lsp.config('jedi_language_server', {
-                cmd = { 'jedi-language-server' },
+            vim.lsp.config('basedpyright', {
+                cmd = { 'basedpyright-langserver', '--stdio' },
                 filetypes = { 'python' },
-                root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', '.git' },
+                root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', 'pyrightconfig.json', '.git' },
+                settings = {
+                    basedpyright = {
+                        -- ruff handles linting/import sorting
+                        disableOrganizeImports = true,
+                        analysis = {
+                            typeCheckingMode = 'standard',
+                            autoImportCompletions = true,
+                            autoSearchPaths = true,
+                            useLibraryCodeForTypes = true,
+                            diagnosticMode = 'openFilesOnly',
+                        },
+                    },
+                },
             })
 
-            vim.lsp.config('pylsp', {
-                cmd = { 'pylsp' },
+            -- Ruff: lint only; leave hover to basedpyright
+            vim.lsp.config('ruff', {
+                cmd = { 'ruff', 'server' },
                 filetypes = { 'python' },
-                root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', '.git' },
-                settings = {
-                    pylsp = {
-                        plugins = {
-                            pycodestyle = {
-                                maxLineLength = 88,
-                            },
-                        }
-                    }
-                }
+                root_markers = { 'pyproject.toml', 'ruff.toml', '.ruff.toml', '.git' },
+                on_attach = function(client, bufnr)
+                    client.server_capabilities.hoverProvider = false
+
+                    -- Sort/organize imports via ruff's source action
+                    local function organize_imports()
+                        vim.lsp.buf.code_action({
+                            context = { only = { 'source.organizeImports.ruff' }, diagnostics = {} },
+                            apply = true,
+                        })
+                    end
+                    vim.api.nvim_buf_create_user_command(bufnr, 'RuffOrganizeImports', organize_imports,
+                        { desc = 'Ruff: organize imports' })
+                    vim.keymap.set('n', '<localleader>oi', organize_imports,
+                        { buffer = bufnr, remap = false, desc = 'Ruff: organize imports' })
+                end,
             })
 
             vim.lsp.config('r_language_server', {
@@ -108,6 +132,7 @@ return {
                 sources = cmp.config.sources({
                     { name = 'nvim_lsp' },
                     { name = 'luasnip' },
+                    { name = 'path' },
                 }),
             })
         end,

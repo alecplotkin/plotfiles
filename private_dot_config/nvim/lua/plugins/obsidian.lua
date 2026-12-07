@@ -5,22 +5,25 @@ local function slugify(title)
     return (title:lower():gsub("[^%w%s-]", ""):gsub("%s+", "-"))
 end
 
--- Create (or open) meetings/YYYY-MM-DD-<slug>.md from templates/meeting.md
-local function new_meeting()
-    vim.ui.input({ prompt = "Meeting title: " }, function(title)
-        if not title or title == "" then return end
-        local date = os.date("%Y-%m-%d")
-        local path = string.format("%s/meetings/%s-%s.md", vault, date, slugify(title))
-        if vim.fn.filereadable(path) == 0 then
-            local lines = vim.fn.readfile(vault .. "/templates/meeting.md")
-            for i, line in ipairs(lines) do
-                lines[i] = line:gsub("{{title}}", title):gsub("{{date}}", date)
+-- Return a function that prompts for a title, then creates (or opens)
+-- <folder>/YYYY-MM-DD-<slug>.md from templates/<template>
+local function new_dated_note(folder, template, prompt)
+    return function()
+        vim.ui.input({ prompt = prompt }, function(title)
+            if not title or title == "" then return end
+            local date = os.date("%Y-%m-%d")
+            local path = string.format("%s/%s/%s-%s.md", vault, folder, date, slugify(title))
+            if vim.fn.filereadable(path) == 0 then
+                local lines = vim.fn.readfile(vault .. "/templates/" .. template)
+                for i, line in ipairs(lines) do
+                    lines[i] = line:gsub("{{title}}", title):gsub("{{date}}", date)
+                end
+                vim.fn.mkdir(vim.fs.dirname(path), "p")
+                vim.fn.writefile(lines, path)
             end
-            vim.fn.mkdir(vim.fs.dirname(path), "p")
-            vim.fn.writefile(lines, path)
-        end
-        vim.cmd.edit(path)
-    end)
+            vim.cmd.edit(path)
+        end)
+    end
 end
 
 return {
@@ -39,7 +42,10 @@ return {
         { '<leader>on', '<cmd>Obsidian new<cr>',          desc = 'Notes: new note' },
         { '<leader>of', '<cmd>Obsidian quick_switch<cr>', desc = 'Notes: find note' },
         { '<leader>os', '<cmd>Obsidian search<cr>',       desc = 'Notes: grep vault' },
-        { '<leader>om', new_meeting,                      desc = 'Notes: new meeting' },
+        { '<leader>om', new_dated_note('meetings', 'meeting.md', 'Meeting title: '),
+            desc = 'Notes: new meeting' },
+        { '<leader>ob', new_dated_note('notes', 'brainstorm.md', 'Brainstorm topic: '),
+            desc = 'Notes: new brainstorm' },
     },
     opts = {
         legacy_commands = false, -- only `:Obsidian <sub>`, not `:ObsidianToday` etc.
@@ -50,10 +56,14 @@ return {
         -- New notes from `:Obsidian new` / following a new [[link]] go in notes/
         notes_subdir = 'notes',
         new_notes_location = 'notes_subdir',
+        -- "Some Idea" -> some-idea; untitled -> 2026-09-25-1430
         note_id_func = function(title)
             if title and title ~= '' then return slugify(title) end
-            return tostring(os.time())
+            return os.date('%Y-%m-%d-%H%M')
         end,
+        note = {
+            template = 'note.md', -- relative to templates.folder
+        },
 
         daily_notes = {
             folder = 'daily',

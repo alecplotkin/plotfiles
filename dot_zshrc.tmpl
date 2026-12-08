@@ -1,0 +1,15 @@
+# zsh-specific setup. Shell-agnostic config (PATH, EDITOR, conda, pyenv, ...)
+# lives in ~/.config/shell/common.sh, shared with ~/.bashrc.
+
+# oh-my-zsh
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="rkj-repos"
+plugins=(git)
+source $ZSH/oh-my-zsh.sh
+
+# Shared config
+[[ -f ~/.config/shell/common.sh ]] && source ~/.config/shell/common.sh
+
+# Machine-local login profile (zsh only: on many Linux systems ~/.profile
+# sources ~/.bashrc, which would loop if bash sourced it too)
+[[ -f ~/.profile ]] && source ~/.profile

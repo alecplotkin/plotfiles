@@ -1,6 +1,8 @@
 {{- /* Per-machine data. Rendered to ~/.config/chezmoi/chezmoi.toml by `chezmoi init`. */ -}}
 {{- /* Never committed: it lives outside the source directory. */ -}}
 {{- $work := promptBoolOnce . "work" "Is this a work machine" -}}
+{{- $hpc := promptBoolOnce . "hpc" "Is this an HPC cluster" -}}
 
 [data]
     work = {{ $work }}
+    hpc = {{ $hpc }}

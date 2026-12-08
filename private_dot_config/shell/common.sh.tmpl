@@ -1,0 +1,61 @@
+# Shell-agnostic setup, sourced by both ~/.zshrc and ~/.bashrc.
+# Keep this POSIX-ish: no zsh- or bash-only syntax outside the $_sh checks.
+
+# Which shell is sourcing us; used for tools that emit shell-specific hooks
+if [ -n "$ZSH_VERSION" ]; then
+    _sh=zsh
+elif [ -n "$BASH_VERSION" ]; then
+    _sh=bash
+fi
+
+# ~/.local/bin first so user-space tools (uv, and nvim/rg/tree-sitter on HPCs) win
+export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
+
+{{- if eq .chezmoi.os "linux" }}
+
+# Path to default browser
+export BROWSER="/usr/bin/firefox"
+{{- end }}
+
+export EDITOR='nvim'
+
+# API keys, if present on this machine
+[ -f "$HOME/.config/api-keys/env" ] && . "$HOME/.config/api-keys/env"
+
+# Machine-local aliases
+[ -f "$HOME/.aliases" ] && . "$HOME/.aliases"
+
+# pyenv: activates only where installed
+if [ -d "$HOME/.pyenv" ]; then
+    export PYENV_ROOT="$HOME/.pyenv"
+    [ -d "$PYENV_ROOT/bin" ] && export PATH="$PYENV_ROOT/bin:$PATH"
+fi
+command -v pyenv >/dev/null 2>&1 && eval "$(pyenv init - "$_sh")"
+
+# conda / mamba (miniforge): activates only where installed
+if [ -x "$HOME/miniforge3/bin/conda" ]; then
+    __conda_setup="$("$HOME/miniforge3/bin/conda" "shell.$_sh" hook 2>/dev/null)"
+    if [ $? -eq 0 ]; then
+        eval "$__conda_setup"
+    elif [ -f "$HOME/miniforge3/etc/profile.d/conda.sh" ]; then
+        . "$HOME/miniforge3/etc/profile.d/conda.sh"
+    else
+        export PATH="$HOME/miniforge3/bin:$PATH"
+    fi
+    unset __conda_setup
+fi
+if [ -x "$HOME/miniforge3/bin/mamba" ]; then
+    export MAMBA_EXE="$HOME/miniforge3/bin/mamba"
+    export MAMBA_ROOT_PREFIX="$HOME/miniforge3"
+    __mamba_setup="$("$MAMBA_EXE" shell hook --shell "$_sh" --root-prefix "$MAMBA_ROOT_PREFIX" 2>/dev/null)"
+    if [ $? -eq 0 ]; then
+        eval "$__mamba_setup"
+    else
+        alias mamba="$MAMBA_EXE"
+    fi
+    unset __mamba_setup
+fi
+
+# rbenv: activates only where installed
+[ -d "$HOME/.rbenv/bin" ] && export PATH="$HOME/.rbenv/bin:$PATH"
+command -v rbenv >/dev/null 2>&1 && eval "$(rbenv init - "$_sh")"

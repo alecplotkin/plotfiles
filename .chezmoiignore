@@ -1,5 +1,15 @@
+# Repo docs, not dotfiles
+README.md
+CLAUDE.md
+
 .config/nvim/.netrwhist
 
 # Plugin lockfile: nvim rewrites this on every :Lazy update, which fights
 # chezmoi. Each machine keeps its own; versions are not pinned across machines.
 .config/nvim/lazy-lock.json
+
+# nvim symlink into the externally downloaded build (see .chezmoiexternal.toml.tmpl).
+# Only HPCs get that build; elsewhere nvim comes from the package manager.
+{{ if not .hpc -}}
+.local/bin/nvim
+{{ end -}}

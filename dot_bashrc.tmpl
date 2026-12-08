@@ -1,0 +1,24 @@
+# bash-specific setup. Shell-agnostic config (PATH, EDITOR, conda, pyenv, ...)
+# lives in ~/.config/shell/common.sh, shared with ~/.zshrc.
+
+# System defaults (on clusters this is usually where Lmod's `module` gets defined)
+[ -f /etc/bashrc ] && . /etc/bashrc
+
+# Shared config. Runs for non-interactive shells too, so batch jobs get PATH.
+[ -f ~/.config/shell/common.sh ] && . ~/.config/shell/common.sh
+
+# Everything below is for interactive shells only
+[[ $- == *i* ]] || return
+{{- if .hpc }}
+
+# HPC environment modules
+if command -v module >/dev/null 2>&1; then
+    module load tmux git
+fi
+{{- end }}
+
+# Prompt: user@host:cwd$
+PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ '
+
+# Machine-local overrides, not tracked by chezmoi
+[ -f ~/.bashrc.local ] && . ~/.bashrc.local

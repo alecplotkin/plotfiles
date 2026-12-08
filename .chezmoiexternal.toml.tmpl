@@ -1,0 +1,52 @@
+{{- /* User-space tools for HPCs, where there's no root and no package manager. */ -}}
+{{- /* Refresh early with `chezmoi apply --refresh-externals`. */ -}}
+{{- if .hpc }}
+{{- $arch := "x86_64" -}}       {{- /* nvim, uv, ripgrep */ -}}
+{{- $tsArch := "x64" -}}        {{- /* tree-sitter */ -}}
+{{- $nvimArch := "x86_64" -}}
+{{- if eq .chezmoi.arch "arm64" -}}
+{{-   $arch = "aarch64" -}}
+{{-   $tsArch = "arm64" -}}
+{{-   $nvimArch = "arm64" -}}
+{{- end }}
+
+# Neovim: full distribution under ~/.local/opt/nvim, linked from ~/.local/bin/nvim
+[".local/opt/nvim"]
+    type = "archive"
+    url = "https://github.com/neovim/neovim/releases/download/stable/nvim-linux-{{ $nvimArch }}.tar.gz"
+    stripComponents = 1
+    exact = true
+    refreshPeriod = "168h"
+
+# uv (static musl build)
+[".local/bin/uv"]
+    type = "archive-file"
+    url = "https://github.com/astral-sh/uv/releases/latest/download/uv-{{ $arch }}-unknown-linux-musl.tar.gz"
+    path = "uv-{{ $arch }}-unknown-linux-musl/uv"
+    executable = true
+    refreshPeriod = "168h"
+
+[".local/bin/uvx"]
+    type = "archive-file"
+    url = "https://github.com/astral-sh/uv/releases/latest/download/uv-{{ $arch }}-unknown-linux-musl.tar.gz"
+    path = "uv-{{ $arch }}-unknown-linux-musl/uvx"
+    executable = true
+    refreshPeriod = "168h"
+
+# ripgrep (static musl build; asset name includes the version, so ask the API)
+[".local/bin/rg"]
+    type = "archive-file"
+    url = {{ gitHubLatestReleaseAssetURL "BurntSushi/ripgrep" (printf "ripgrep-*-%s-unknown-linux-musl.tar.gz" $arch) | quote }}
+    stripComponents = 1
+    path = "rg"
+    executable = true
+    refreshPeriod = "168h"
+
+# tree-sitter CLI (nvim-treesitter's main branch builds parsers with it)
+[".local/bin/tree-sitter"]
+    type = "file"
+    url = "https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-{{ $tsArch }}.gz"
+    decompress = "gzip"
+    executable = true
+    refreshPeriod = "168h"
+{{- end }}

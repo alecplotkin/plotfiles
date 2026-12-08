@@ -1,0 +1,2 @@
+# Login shells (e.g. ssh) read this instead of ~/.bashrc; keep all config there.
+[ -f ~/.bashrc ] && . ~/.bashrc

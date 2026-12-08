@@ -22,10 +22,10 @@ Plugin-specific configuration lives alongside each plugin's spec in `lua/plugins
 
 **Key directories:**
 - `lua/alpaca/` — core config: keymaps (`remap.lua`), options (`set.lua`), lazy.nvim bootstrap (`lazy.lua`)
-- `lua/plugins/` — plugin specs and their setup, grouped by topic (`lsp.lua`, `treesitter.lua`, `telescope.lua`, `navigation.lua`, `git.lua`, `explorer.lua`, `snippets.lua`, `latex.lua`, `jupyter.lua`, `markdown.lua`, `ui.lua`, `colorscheme.lua`, `dap.lua`, `snakemake.lua`)
+- `lua/plugins/` — plugin specs and their setup, grouped by topic (`lsp.lua`, `treesitter.lua`, `telescope.lua`, `navigation.lua`, `git.lua`, `explorer.lua`, `snippets.lua`, `latex.lua`, `jupyter.lua`, `markdown.lua`, `obsidian.lua`, `ui.lua`, `colorscheme.lua`, `dap.lua`, `snakemake.lua`)
 - `after/ftplugin/` — filetype overrides (`tex.lua`, `markdown.lua`, `text.lua`)
 - `snippets/` — LuaSnip snippet files in Lua format, loaded via `require("luasnip.loaders.from_lua")`
-- `lua/utils/` — utility modules (`tex_fold.lua` for dynamically updating VimTeX fold types; `marimo.lua` for `:MarimoStart` / `:MarimoStop` / `:MarimoToggleFollow` / `:MarimoRunCell` / `:MarimoRunAll`, which run `marimo edit --watch` via `uv run`, scroll the browser to the cell under the cursor, and run cells from nvim; needs `websocat` and `curl`)
+- `lua/utils/` — utility modules (`tex_fold.lua` for dynamically updating VimTeX fold types)
 
 ## Key Bindings
 
@@ -81,6 +81,19 @@ Snippet files in `snippets/` use LuaSnip's Lua loader format. The `snip_env` in 
 ## Jupyter Notebooks
 
 Jupynium (`lua/plugins/jupyter.lua`) syncs `.ju.py` files (Jupytext format) with a running Jupyter Notebook server via Selenium. A uv venv at `~/.virtualenvs/jupynium` (jupynium, notebook/nbclassic, jupytext, ipykernel) provides the Python host and the `jupyter` command; Firefox + geckodriver (brew) are required for Selenium. Auto-attach is enabled for `*.ju.*` and `*.md` files; auto-start is disabled. Commands are mapped under the local leader (`,s` start server, `,a` start sync, `,q` stop sync, `,x` execute selected cells, `,c`/`,r` interrupt/restart kernel).
+
+## Notes (Obsidian)
+
+obsidian.nvim (`lua/plugins/obsidian.lua`) manages a single vault at `~/notes`; the plugin lazy-loads only for Markdown files inside it (or via `:Obsidian`). Only the `:Obsidian <subcommand>` form exists (`legacy_commands = false`). Vault layout, which the config assumes exists:
+
+- `daily/` — daily notes (`YYYY-MM-DD.md`, template `daily.md`); `workdays_only`, so "yesterday" on Monday opens Friday
+- `notes/` — new notes and new `[[links]]`; filenames are slugified titles (untitled → `YYYY-MM-DD-HHMM`), template `note.md`
+- `meetings/` — dated meeting notes, template `meeting.md`
+- `templates/` — the templates above plus `brainstorm.md`
+
+Meeting and brainstorm notes don't use obsidian.nvim's templating: the local `new_dated_note()` helper prompts for a title, creates `<folder>/YYYY-MM-DD-<slug>.md` by substituting `{{title}}`/`{{date}}` into the template, and opens the existing file if one is already there. Link/tag completion comes from obsidian.nvim's built-in LSP via nvim-cmp; the picker is Telescope.
+
+Keys (`<leader>o…`): `t` today, `y` previous workday, `d` list dailies, `n` new note, `f` find note, `s` grep vault, `m` new meeting (in `meetings/`), `b` new brainstorm (dated, in `notes/`).
 
 ## Colorscheme
 

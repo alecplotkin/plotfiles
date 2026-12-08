@@ -2,6 +2,10 @@
 {{- /* Never committed: it lives outside the source directory. */ -}}
 {{- $work := promptBoolOnce . "work" "Is this a work machine" -}}
 {{- $hpc := promptBoolOnce . "hpc" "Is this an HPC cluster" -}}
+{{- if $hpc }}
+# HPCs often mount /tmp noexec, so run_ scripts can't execute from there
+scriptTempDir = {{ joinPath .chezmoi.homeDir ".cache/chezmoi/scripts" | quote }}
+{{- end }}
 
 [data]
     work = {{ $work }}

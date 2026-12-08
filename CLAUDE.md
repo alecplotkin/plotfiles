@@ -58,9 +58,10 @@ Configs are shared across macOS and Linux, personal and work machines. Differenc
 
 With `hpc = true`:
 
-- `.chezmoiexternal.toml.tmpl` downloads nvim (`~/.local/opt/nvim`, linked by `dot_local/bin/symlink_nvim`), uv/uvx, ripgrep, and tree-sitter into `~/.local`, refreshed weekly from latest releases. ripgrep's asset name contains the version, so it uses `gitHubLatestReleaseAssetURL` (GitHub API) instead of a `latest/download` URL.
+- `.chezmoiexternal.toml.tmpl` downloads nvim (`~/.local/opt/nvim`, linked by `dot_local/bin/symlink_nvim`), uv/uvx, and ripgrep into `~/.local`, refreshed weekly from latest releases. ripgrep's asset name contains the version, so it uses `gitHubLatestReleaseAssetURL` (GitHub API) instead of a `latest/download` URL.
+- `run_onchange_after_install-tree-sitter.sh.tmpl` builds tree-sitter-cli with cargo into `~/.local/bin` (installing a minimal rustup toolchain if needed). It's built from source because prebuilt tree-sitter ≥ 0.26 (what nvim-treesitter's main branch requires) needs glibc 2.39. The template renders empty off-HPC, so chezmoi skips it; bump `TS_VERSION` to rebuild.
 - `.bashrc` runs `module load tmux git` if Lmod's `module` exists.
-- The official nvim and tree-sitter Linux builds are glibc-linked (uv and rg are static musl); on very old clusters, check `ldd --version`.
+- glibc: uv and rg are static musl builds; the official nvim build currently needs glibc ≥ 2.34. Check a binary's requirement with `strings <bin> | grep -oE '^GLIBC_[0-9.]+$' | sort -V | tail -1`.
 
 Bootstrap on a new cluster (HTTPS clone, no SSH key needed); run `chezmoi diff` before the first apply if the cluster already has a `~/.bashrc` worth keeping (move it to `~/.bashrc.local`):
 

@@ -1,12 +1,10 @@
 {{- /* User-space tools for HPCs, where there's no root and no package manager. */ -}}
 {{- /* Refresh early with `chezmoi apply --refresh-externals`. */ -}}
 {{- if .hpc }}
-{{- $arch := "x86_64" -}}       {{- /* nvim, uv, ripgrep */ -}}
-{{- $tsArch := "x64" -}}        {{- /* tree-sitter */ -}}
+{{- $arch := "x86_64" -}}       {{- /* uv, ripgrep */ -}}
 {{- $nvimArch := "x86_64" -}}
 {{- if eq .chezmoi.arch "arm64" -}}
 {{-   $arch = "aarch64" -}}
-{{-   $tsArch = "arm64" -}}
 {{-   $nvimArch = "arm64" -}}
 {{- end }}
 
@@ -42,11 +40,6 @@
     executable = true
     refreshPeriod = "168h"
 
-# tree-sitter CLI (nvim-treesitter's main branch builds parsers with it)
-[".local/bin/tree-sitter"]
-    type = "file"
-    url = "https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-{{ $tsArch }}.gz"
-    decompress = "gzip"
-    executable = true
-    refreshPeriod = "168h"
+# tree-sitter is built from source instead (prebuilt binaries need glibc 2.39):
+# see run_onchange_after_install-tree-sitter.sh.tmpl
 {{- end }}

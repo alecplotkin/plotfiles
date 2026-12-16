@@ -18,6 +18,13 @@ export BROWSER="/usr/bin/firefox"
 {{- end }}
 
 export EDITOR='nvim'
+{{- $slurmMail := get . "slurmMailUser" }}
+{{- if $slurmMail }}
+
+# Slurm job emails (address set per machine by `chezmoi init`); sbatch options override these
+export SBATCH_MAIL_USER={{ $slurmMail | quote }}
+export SBATCH_MAIL_TYPE=END,FAIL
+{{- end }}
 
 # API keys, if present on this machine
 [ -f "$HOME/.config/api-keys/env" ] && . "$HOME/.config/api-keys/env"

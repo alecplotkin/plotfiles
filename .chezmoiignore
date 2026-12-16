@@ -13,3 +13,9 @@ CLAUDE.md
 {{ if not .hpc -}}
 .local/bin/nvim
 {{ end -}}
+
+# Placeholders that network filesystems (PanFS, NFS) leave when a file that is still
+# open gets replaced, e.g. the nvim binary while nvim runs. They vanish once the
+# process exits; chezmoi can't delete them, so keep exact=true externals from trying.
+.local/opt/nvim/**/.panfs.*
+.local/opt/nvim/**/.nfs*

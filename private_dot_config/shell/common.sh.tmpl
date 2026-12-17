@@ -21,9 +21,12 @@ export EDITOR='nvim'
 {{- $slurmMail := get . "slurmMailUser" }}
 {{- if $slurmMail }}
 
-# Slurm job emails (address set per machine by `chezmoi init`); sbatch options override these
-export SBATCH_MAIL_USER={{ $slurmMail | quote }}
-export SBATCH_MAIL_TYPE=BEGIN,END,FAIL
+# Slurm job emails (address set per machine by `chezmoi init`). sbatch has no environment
+# variables for these, so wrap it. Mail options given on the command line come later and
+# win; these do override #SBATCH --mail-* lines in scripts.
+sbatch() {
+    command sbatch --mail-type=BEGIN,END,FAIL --mail-user={{ $slurmMail | quote }} "$@"
+}
 {{- end }}
 
 # API keys, if present on this machine

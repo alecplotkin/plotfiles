@@ -23,7 +23,7 @@ export EDITOR='nvim'
 
 # Slurm job emails (address set per machine by `chezmoi init`); sbatch options override these
 export SBATCH_MAIL_USER={{ $slurmMail | quote }}
-export SBATCH_MAIL_TYPE=END,FAIL
+export SBATCH_MAIL_TYPE=BEGIN,END,FAIL
 {{- end }}
 
 # API keys, if present on this machine
